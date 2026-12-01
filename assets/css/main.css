@@ -42,7 +42,7 @@ p{margin:0 0 1em}
 .nav__links a{text-decoration:none;opacity:.85;padding:.5rem 0;display:inline-block}
 .nav__links a:hover{opacity:1;color:var(--oro)}
 .btn{display:inline-flex;align-items:center;gap:.55rem;min-height:46px;padding:.7rem 1.35rem;border-radius:999px;font-family:var(--f-ui);font-weight:700;font-size:1.05rem;text-transform:uppercase;letter-spacing:.06em;text-decoration:none;border:0;cursor:pointer;transition:transform .25s var(--ease),box-shadow .25s var(--ease),background .25s}
-.btn--yt{background:var(--magenta);color:#fff;box-shadow:0 10px 30px -10px rgba(232,44,122,.8)}
+.btn--yt{background:#d92470;color:#fff;box-shadow:0 10px 30px -10px rgba(232,44,122,.8)}
 .btn--yt:hover{transform:translateY(-2px) scale(1.03);box-shadow:0 16px 40px -10px rgba(232,44,122,.95)}
 .btn--ghost{background:rgba(255,255,255,.08);color:#fff;border:1px solid rgba(255,255,255,.25)}
 .btn--ghost:hover{background:rgba(255,255,255,.16)}

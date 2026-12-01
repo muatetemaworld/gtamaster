@@ -90,6 +90,16 @@ CAST_SOURCES = [("Rockstar Games: personajes de GTA VI", "https://www.rockstarga
 # Clave pública de IndexNow (Bing, Yandex…): el archivo <clave>.txt está en la raíz.
 INDEXNOW = "8ca4c57fdd33e60aabbfda8bf2fbff7a"
 
+# Medición y verificación (vacío = desactivado). Solo se aceptan valores alfanuméricos.
+CF_ANALYTICS_TOKEN = ""  # Cloudflare Web Analytics, sin cookies: pega aquí el token del sitio para activarlo
+GSC_VERIFY = ""          # Google Search Console: contenido de la meta google-site-verification
+BING_VERIFY = ""         # Bing Webmaster Tools: contenido de la meta msvalidate.01
+def _ok_token(t): return bool(re.fullmatch(r"[A-Za-z0-9_-]{8,128}", t or ""))
+ANALYTICS_ON = _ok_token(CF_ANALYTICS_TOKEN)
+
+# Página de transparencia editorial (quiénes somos, fuentes, correcciones, uso de IA)
+SOBRE = SITE + "/sobre/"
+
 # ---------- seguridad ----------
 # GitHub Pages no deja enviar cabeceras HTTP, así que la política de seguridad
 # va en una etiqueta <meta>. Solo se ejecutan scripts de la propia web (nada en
@@ -134,12 +144,22 @@ YT_ICON = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor"
 PLAY = '<svg viewBox="0 0 24 24" aria-hidden="true"><path fill="currentColor" d="M5 3l16 9-16 9z"/></svg>'
 
 def head(title, desc, canon, img, rel, schema, extra="", csp=None):
+    csp = csp or CSP
+    if ANALYTICS_ON:  # solo se abre la CSP al dominio de Cloudflare cuando hay token
+        csp = csp.replace("script-src 'self'", "script-src 'self' https://static.cloudflareinsights.com", 1).replace("connect-src 'self'", "connect-src 'self' https://cloudflareinsights.com", 1)
+    iw, ih = (1200, 630) if img.endswith("og-gta-master.jpg") else (1280, 720)
+    verif = ""
+    if _ok_token(GSC_VERIFY): verif += f'<meta name="google-site-verification" content="{GSC_VERIFY}">\n'
+    if _ok_token(BING_VERIFY): verif += f'<meta name="msvalidate.01" content="{BING_VERIFY}">\n'
+    beacon = (f'<script defer src="https://static.cloudflareinsights.com/beacon.min.js" data-cf-beacon=\'{{"token": "{CF_ANALYTICS_TOKEN}"}}\'></script>\n'
+              if ANALYTICS_ON else "")
     return f'''<!DOCTYPE html>
 <html lang="es" class="no-js">
 <head>
 <meta charset="utf-8">
 <meta name="viewport" content="width=device-width, initial-scale=1">
-<meta http-equiv="Content-Security-Policy" content="{csp or CSP}">
+<meta http-equiv="Content-Security-Policy" content="{csp}">
+{verif}{beacon}
 <meta name="referrer" content="strict-origin-when-cross-origin">
 <title>{esc(title)}</title>
 <meta name="description" content="{esc(desc)}">
@@ -156,7 +176,9 @@ def head(title, desc, canon, img, rel, schema, extra="", csp=None):
 <meta property="og:description" content="{esc(desc)}">
 <meta property="og:url" content="{canon}">
 <meta property="og:image" content="{img}">
-<meta property="og:image:width" content="1280">
+<meta property="og:image:width" content="{iw}">
+<meta property="og:image:height" content="{ih}">
+<meta property="og:image:type" content="image/jpeg">
 <meta property="og:image:alt" content="{esc(title)}">
 <meta name="twitter:card" content="summary_large_image">
 <meta name="twitter:title" content="{esc(title)}">
@@ -193,7 +215,7 @@ def footer(rel):
     <div><h2>Explora</h2><ul><li><a href="{rel}gta-6/">Guía de GTA 6</a></li><li><a href="{rel}videos/">Vídeos</a></li><li><a href="{rel}personajes/">Personajes</a></li><li><a href="{rel}mapa/">Mapa interactivo</a></li><li><a href="{rel}blog/">Blog</a></li><li><a href="{rel}#faq">Preguntas</a></li></ul></div>
     <div><h2>Últimos vídeos</h2><ul>{vids}</ul></div>
   </div>
-  <div class="footer__bottom"><small>© <span data-year>2026</span> GTA MASTER · Web de fans no oficial, sin relación con Rockstar Games ni Take-Two. · <a href="{rel}privacidad/">Privacidad</a></small>
+  <div class="footer__bottom"><small>© <span data-year>2026</span> GTA MASTER · Web de fans no oficial, sin relación con Rockstar Games ni Take-Two. · <a href="{rel}privacidad/">Privacidad</a> · <a href="{rel}sobre/">Quiénes somos y cómo trabajamos</a></small>
   <small class="footer__credit">Diseñado por <a href="https://www.muatetemaworld.com" target="_blank" rel="noopener">Muatetema</a></small></div>
 </footer>
 <script src="{rel}assets/js/vendor/gsap.min.js" defer></script>
@@ -223,7 +245,11 @@ def card(v, rel):
     return (f'<a class="card" href="{rel}videos/{v["slug"]}/"><div class="card__img">{img(v).replace("{rel}", rel)}<span class="card__dur">{mmss(v.get("len"))}</span></div>'
             f'<div class="card__body"><span class="tag tag--{v["cat"]} px">{v["cat"]}</span><h3>{esc(v["h1"])}</h3><time datetime="{v["up"]}">{fecha(v)}</time></div></a>')
 
-ORG = {"@type": "Organization", "@id": SITE + "/#org", "name": BRAND, "url": SITE + "/",
+ORG = {"@type": ["Organization", "NewsMediaOrganization"], "@id": SITE + "/#org", "name": BRAND, "url": SITE + "/",
+       "description": "Web y canal de YouTube de fans, no oficial, con noticias, guías y trucos de GTA 6 en español.",
+       "inLanguage": "es", "foundingDate": "2026", "knowsAbout": ["Grand Theft Auto VI", "GTA 6", "Rockstar Games", "Vice City", "Leonida"],
+       "publishingPrinciples": SOBRE, "correctionsPolicy": SOBRE + "#correcciones",
+       "verificationFactCheckingPolicy": SOBRE + "#fuentes", "ownershipFundingInfo": SOBRE + "#quienes",
        "logo": {"@type": "ImageObject", "url": SITE + "/assets/img/icon-512.png", "width": 512, "height": 512},
        "sameAs": [CHANNEL, f"https://www.youtube.com/channel/{CHANNEL_ID}"]}
 
@@ -496,9 +522,16 @@ def sigue_leyendo(rel, cat, text, excluir=None):
     items += [f'<li><a href="{rel}blog/{p["slug"]}/">{esc(p["title"])}</a> <span>· Noticia</span></li>' for p in related_posts(text, 2, excluir)]
     return f'<nav class="readmore" aria-label="Sigue leyendo"><h2>Sigue leyendo</h2><ul>{"".join(items)}</ul></nav>'
 
+# Shorts que repiten la descripción de un vídeo largo: su canonical apunta al largo
+# (evita contenido duplicado y que dos URLs compitan por la misma búsqueda).
+_LARGO_POR_DESC = {}
+for _v in LARGOS: _LARGO_POR_DESC.setdefault(_v["desc"].strip(), _v)
+DUP_CANON = {v["id"]: _LARGO_POR_DESC[v["desc"].strip()] for v in V if v["cat"] == "Shorts" and v["desc"].strip() in _LARGO_POR_DESC}
+
 def build_video(v):
     rel = "../../"
     canon = vurl(v)
+    canon_head = vurl(DUP_CANON[v["id"]]) if v["id"] in DUP_CANON else canon
     related = [x for x in V if x["id"] != v["id"] and x["cat"] == v["cat"]][:3]
     related += [x for x in LARGOS if x["id"] != v["id"] and x not in related][: 5 - len(related)]
     schema = {"@context": "https://schema.org", "@graph": [
@@ -513,7 +546,7 @@ def build_video(v):
     ]}
     title = f'{v["title"]}'
     if len(title) + len(" | GTA MASTER") <= 60: title += " | GTA MASTER"
-    h = head(title, v["desc"], canon, f"{SITE}/assets/thumbs/{v['id']}.jpg", rel, schema,
+    h = head(title, v["desc"], canon_head, f"{SITE}/assets/thumbs/{v['id']}.jpg", rel, schema,
              f'<link rel="preload" as="image" href="{rel}assets/bg/{CAT_BG[v["cat"]]}-1600.webp" imagesrcset="{rel}assets/bg/{CAT_BG[v["cat"]]}-900.webp 900w, {rel}assets/bg/{CAT_BG[v["cat"]]}-1600.webp 1600w" imagesizes="100vw">\n')
     pts = "".join(f"<li>{esc(p)}</li>" for p in v["points"])
     rels = "".join(f'<a class="mini" href="{rel}videos/{x["slug"]}/">{img(x, sizes="140px").replace("{rel}", rel)}<span>{esc(x["h1"])}</span></a>' for x in related)
@@ -549,6 +582,27 @@ POSTS = json.load(open(POSTS_PATH, encoding="utf-8")) if os.path.exists(POSTS_PA
 POSTS.sort(key=lambda p: p["date"], reverse=True)
 
 def purl(p): return f"{SITE}/blog/{p['slug']}/"
+
+# Secciones del blog: cada una tiene su página /blog/<slug>/ (clúster temático)
+BLOG_CATS = [  # (categoría en posts.json, slug, título H1, texto de entrada)
+    ("Trucos", "trucos", "Trucos y glitches de GTA 6",
+     "Trucos, glitches, atajos y secretos de GTA 6 que ha descubierto la comunidad, explicados paso a paso, con quién los encontró y si siguen funcionando tras los parches."),
+    ("Guías", "guias", "Guías de GTA 6: dónde está cada cosa",
+     "Dónde encontrar coleccionables, vehículos, armas, tiendas y secretos en Leonida, con la región, la referencia más cercana y el enlace al mapa interactivo."),
+    ("Noticias", "noticias", "Noticias de GTA 6",
+     "Parches, ventas, récords, GTA 6 en PC y GTA 6 Online: lo que anuncia Rockstar y lo que cuentan los medios, siempre con la fuente enlazada."),
+    ("Curiosidades", "curiosidades", "Curiosidades y easter eggs de GTA 6",
+     "Detalles, guiños y easter eggs de GTA 6 que pasan desapercibidos, con la fuente de cada descubrimiento."),
+    ("Personajes", "personajes", "Personajes de GTA 6: quién es quién",
+     "Protagonistas, secundarios, actores y emisoras de GTA 6: quién es cada uno y qué papel tiene, sin destripar la historia."),
+    ("Lanzamiento", "lanzamiento", "Lanzamiento de GTA 6",
+     "Hora de lanzamiento, descarga, espacio y todo lo que hubo que saber antes de jugar a GTA 6."),
+]
+BLOG_CAT_SLUG = {c: s for c, s, _, _ in BLOG_CATS}
+def pdate_mod(p): return p.get("updated") or p["date"]
+def pfecha_iso(iso):
+    dt = datetime.fromisoformat(iso).astimezone(MAD)
+    return f"{dt.day} {MESES[dt.month-1]} {dt.year}"
 def pfecha(p):
     dt = datetime.fromisoformat(p["date"]).astimezone(MAD)
     return f"{dt.day} {MESES[dt.month-1]} {dt.year}"
@@ -609,36 +663,42 @@ def build_posts():
         if len(title) + 15 <= 62: title += " | GTA MASTER"
         schema = {"@context": "https://schema.org", "@graph": [ORG,
             {"@type": "NewsArticle", "@id": canon + "#article", "headline": p["title"][:110], "description": p["desc"],
-             "image": [img], "datePublished": p["date"], "dateModified": p.get("updated", p["date"]), "inLanguage": "es",
+             "image": [{"@type": "ImageObject", "url": img, "width": 1280, "height": 720}], "datePublished": p["date"], "dateModified": pdate_mod(p), "inLanguage": "es",
              "articleSection": p["cat"], "keywords": ", ".join(p.get("tags", [])),
-             "author": {"@type": "Organization", "name": "Redacción GTA MASTER", "url": SITE + "/"},
+             "wordCount": len(re.findall(r"\w+", re.sub(r"\]\([^)]*\)|\{\{[^}]*\}\}", "]", p["body"]))),
+             "isAccessibleForFree": True,
+             "author": {"@type": "Organization", "name": "Redacción GTA MASTER", "url": SOBRE},
              "publisher": {"@id": SITE + "/#org"}, "mainEntityOfPage": canon,
              "citation": [s["url"] for s in p.get("sources", [])],
              "about": {"@type": "VideoGame", "name": "Grand Theft Auto VI"}},
             {"@type": "BreadcrumbList", "itemListElement": [
                 {"@type": "ListItem", "position": 1, "name": "Inicio", "item": SITE + "/"},
-                {"@type": "ListItem", "position": 2, "name": "Blog", "item": SITE + "/blog/"},
-                {"@type": "ListItem", "position": 3, "name": p["title"], "item": canon}]}]}
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": SITE + "/blog/"}]
+                + ([{"@type": "ListItem", "position": 3, "name": p["cat"], "item": f'{SITE}/blog/{BLOG_CAT_SLUG[p["cat"]]}/'}] if p["cat"] in BLOG_CAT_SLUG else [])
+                + [{"@type": "ListItem", "position": 4 if p["cat"] in BLOG_CAT_SLUG else 3, "name": p["title"], "item": canon}]}]}
+        mod = (f'<meta property="article:modified_time" content="{p["updated"]}">\n<meta property="og:updated_time" content="{p["updated"]}">\n' if p.get("updated") else "")
+        tags_meta = "".join(f'<meta property="article:tag" content="{esc(t)}">\n' for t in p.get("tags", [])[:6])
         h = head(title, p["desc"], canon, img, rel, schema,
-                 f'<meta property="article:published_time" content="{p["date"]}">\n<link rel="alternate" type="application/rss+xml" title="Blog GTA MASTER" href="{SITE}/blog/feed.xml">\n', csp=CSP_COMENTARIOS)
+                 f'<meta property="article:published_time" content="{p["date"]}">\n{mod}<meta property="article:section" content="{esc(p["cat"])}">\n{tags_meta}<link rel="alternate" type="application/rss+xml" title="Blog GTA MASTER" href="{SITE}/blog/feed.xml">\n', csp=CSP_COMENTARIOS)
         h = h.replace('<meta property="og:type" content="website">', '<meta property="og:type" content="article">')
         src = "".join(f'<li><a href="{esc(s["url"])}" target="_blank" rel="noopener">{esc(s["name"])}</a>{(" · " + esc(s["note"])) if s.get("note") else ""}</li>' for s in p.get("sources", []))
-        others = [x for x in POSTS if x["slug"] != p["slug"]][:3]
-        more = f'<section class="wrap post__more"><h2 class="h2" style="font-size:clamp(2rem,1.4rem + 2.4vw,3.4rem)">Más noticias</h2><div class="bgrid">{"".join(pcard(x, rel) for x in others)}</div></section>' if others else ""
+        misma = [x for x in POSTS if x["slug"] != p["slug"] and x["cat"] == p["cat"]][:3]
+        others = misma + [x for x in POSTS if x["slug"] != p["slug"] and x not in misma][: 3 - len(misma)]
+        more = f'<section class="wrap post__more"><h2 class="h2" style="font-size:clamp(2rem,1.4rem + 2.4vw,3.4rem)">{"Más " + p["cat"].lower() + " de GTA 6" if misma else "Más noticias"}</h2><div class="bgrid">{"".join(pcard(x, rel) for x in others)}</div></section>' if others else ""
         body = f'''<main id="main">
 <article class="post">
   <header class="vhero bgpar">{bgimg(p.get("fondo", "horizonte-neon-noche"), rel=rel, eager=True)}<span class="bgpar__veil bgpar__veil--vhero" aria-hidden="true"></span>
-    <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href="{rel}">Inicio</a></li><li><a href="{rel}blog/">Blog</a></li><li aria-current="page">{esc(p["cat"])}</li></ol></nav>
+    <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href="{rel}">Inicio</a></li><li><a href="{rel}blog/">Blog</a></li>{f'<li><a href="{rel}blog/{BLOG_CAT_SLUG[p["cat"]]}/">{esc(p["cat"])}</a></li>' if p["cat"] in BLOG_CAT_SLUG else f'<li>{esc(p["cat"])}</li>'}</ol></nav>
     <span class="tag px">{esc(p["cat"])}</span>
     <h1>{esc(p["title"])}</h1>
-    <div class="meta-row"><time datetime="{p["date"]}">{pfecha(p)}</time><span>Redacción GTA MASTER</span><span>{read_min(p)} min de lectura</span></div>
+    <div class="meta-row"><time datetime="{p["date"]}">{pfecha(p)}</time>{f'<span>Actualizado: <time datetime="{p["updated"]}">{pfecha_iso(p["updated"])}</time></span>' if p.get("updated") else ""}<span><a href="{rel}sobre/" style="color:inherit">Redacción GTA MASTER</a></span><span>{read_min(p)} min de lectura</span></div>
   </header>
   <div class="post__wrap">
     <figure class="post__cover"><img src="{rel}assets/blog/{p["slug"]}.webp" width="1280" height="720" alt="{esc(p.get("cover_alt") or p["title"])}" fetchpriority="high"><figcaption>Portada: GTA MASTER</figcaption></figure>
     <p class="post__lead">{_inline(p["desc"], rel)}</p>
     <div class="post__body">{md(p["body"], rel)}</div>
     <aside class="sources" aria-label="Fuentes"><h2>Fuentes</h2><ul>{src}</ul>
-      <p>Las noticias de GTA MASTER se basan en las fuentes citadas. Si algo es un rumor, lo indicamos.</p></aside>
+      <p>Las noticias de GTA MASTER se basan en las fuentes citadas. Si algo es un rumor, lo indicamos. <a href="{rel}sobre/#fuentes">Cómo trabajamos</a> · <a href="{rel}sobre/#correcciones">¿Ves un error? Avísanos</a></p></aside>
     <p><a class="btn btn--yt" href="{SUB}" target="_blank" rel="noopener">{YT_ICON}<span>Más GTA 6 en YouTube</span></a></p>
     {sigue_leyendo(rel, p["cat"], p["title"] + " " + " ".join(p.get("tags", [])), p["slug"])}
     {comentarios(p, canon, rel)}
@@ -648,6 +708,43 @@ def build_posts():
 </main>
 '''
         d = os.path.join(OUT, "blog", p["slug"]); os.makedirs(d, exist_ok=True)
+        open(os.path.join(d, "index.html"), "w").write(h + body + footer(rel))
+
+def blog_cats_activas(): return [c for c in BLOG_CATS if any(p["cat"] == c[0] for p in POSTS)]
+def blog_chips(rel, actual):
+    chips = (f'<a class="chip{" is-on" if actual is None else ""}" href="{rel}blog/"{" aria-current=" + chr(34) + "page" + chr(34) if actual is None else ""}>Todo</a>'
+             + "".join(f'<a class="chip{" is-on" if s == actual else ""}" href="{rel}blog/{s}/"{" aria-current=" + chr(34) + "page" + chr(34) if s == actual else ""}>{esc(c)}</a>' for c, s, _, _ in blog_cats_activas()))
+    return f'<nav class="chips" aria-label="Secciones del blog" style="margin-top:2rem">{chips}</nav>'
+
+def build_blog_cats():
+    """Una página por sección del blog: agrupa el clúster y lo enlaza con la guía."""
+    for c, s, h1, intro in blog_cats_activas():
+        rel = "../../"; canon = f"{SITE}/blog/{s}/"
+        ps = [p for p in POSTS if p["cat"] == c]
+        title = f"{h1} | GTA MASTER" if len(h1) <= 47 else h1
+        desc = (intro[:155].rsplit(" ", 1)[0] + "…") if len(intro) > 158 else intro
+        schema = {"@context": "https://schema.org", "@graph": [ORG,
+            {"@type": "CollectionPage", "@id": canon, "url": canon, "name": h1, "description": desc, "inLanguage": "es", "isPartOf": {"@id": SITE + "/#web"},
+             "about": {"@type": "VideoGame", "name": "Grand Theft Auto VI"}, "dateModified": max(pdate_mod(p) for p in ps)},
+            {"@type": "ItemList", "itemListElement": [{"@type": "ListItem", "position": i + 1, "url": purl(p), "name": p["title"]} for i, p in enumerate(ps)]},
+            {"@type": "BreadcrumbList", "itemListElement": [
+                {"@type": "ListItem", "position": 1, "name": "Inicio", "item": SITE + "/"},
+                {"@type": "ListItem", "position": 2, "name": "Blog", "item": SITE + "/blog/"},
+                {"@type": "ListItem", "position": 3, "name": c, "item": canon}]}]}
+        img = f"{SITE}/assets/blog/{ps[0]['slug']}.jpg"
+        h = head(title, desc, canon, img, rel, schema, f'<link rel="alternate" type="application/rss+xml" title="Blog GTA MASTER" href="{SITE}/blog/feed.xml">\n')
+        guia = {"Trucos": ("trucos", "los trucos oficiales de GTA 6"), "Guías": ("mapa", "el mapa de Leonida"), "Personajes": ("historia", "la historia y los personajes"),
+                "Noticias": ("fecha", "fecha, precio y plataformas"), "Curiosidades": ("notas", "las notas y curiosidades"), "Lanzamiento": ("tamano", "cuánto ocupa GTA 6")}.get(c, ("fecha", "todo sobre GTA 6"))
+        extra_links = f'<a href="{rel}gta-6/#{guia[0]}">{esc(guia[1])}</a> en la guía'
+        if c in ("Guías", "Trucos"): extra_links += f' · <a href="{rel}mapa/">mapa interactivo de GTA 6</a>'
+        if c == "Personajes": extra_links += f' · <a href="{rel}personajes/">fichas de todos los personajes</a>'
+        body = f'''<main id="main"><section class="vhero bgpar">{bgimg(ps[0].get("fondo", "horizonte-neon-noche"), rel=rel, eager=True)}<span class="bgpar__veil bgpar__veil--vhero" aria-hidden="true"></span>
+<nav class="crumbs" aria-label="Migas de pan"><ol><li><a href="{rel}">Inicio</a></li><li><a href="{rel}blog/">Blog</a></li><li aria-current="page">{esc(c)}</li></ol></nav>
+<span class="eyebrow px">{len(ps)} {"artículo" if len(ps) == 1 else "artículos"}</span><h1>{esc(h1)}</h1><p class="lead">{esc(intro)}</p></section>
+<div class="wrap" style="padding-bottom:5rem">{blog_chips(rel, s)}<p style="margin:1.6rem 0 0">Completa la lectura con {extra_links}.</p>
+<h2 class="h2" style="font-size:clamp(1.8rem,1.3rem + 2vw,3rem);margin:2.2rem 0 1.4rem">{esc(c)}: lo último</h2><div class="bgrid">{"".join(pcard(p, rel) for p in ps)}</div></div></main>
+'''
+        d = os.path.join(OUT, "blog", s); os.makedirs(d, exist_ok=True)
         open(os.path.join(d, "index.html"), "w").write(h + body + footer(rel))
 
 def build_blog_index():
@@ -663,13 +760,14 @@ def build_blog_index():
     body = f'''<main id="main"><section class="vhero bgpar">{bgimg("horizonte-neon-noche", rel=rel, eager=True)}<span class="bgpar__veil bgpar__veil--vhero" aria-hidden="true"></span>
 <nav class="crumbs" aria-label="Migas de pan"><ol><li><a href="{rel}">Inicio</a></li><li aria-current="page">Blog</li></ol></nav>
 <span class="eyebrow px">Cada día</span><h1>Noticias de GTA 6</h1><p class="lead">Lanzamiento, personajes, trucos y curiosidades de Grand Theft Auto VI. Siempre con la fuente y, cuando lo hay, con el vídeo.</p></section>
-<div class="wrap" style="padding-bottom:5rem"><div class="bgrid">{cards}</div></div></main>
+<div class="wrap" style="padding-bottom:5rem">{blog_chips(rel, None)}<h2 class="h2" style="font-size:clamp(1.8rem,1.3rem + 2vw,3rem);margin:2.2rem 0 1.4rem">Últimas publicaciones</h2><div class="bgrid">{cards}</div></div></main>
 '''
     d = os.path.join(OUT, "blog"); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w").write(h + body + footer(rel))
+    build_blog_cats()
     # RSS
     items = "".join(f'<item><title>{esc(p["title"])}</title><link>{purl(p)}</link><guid>{purl(p)}</guid>'
-                    f'<pubDate>{datetime.fromisoformat(p["date"]).strftime("%a, %d %b %Y %H:%M:%S %z")}</pubDate>'
+                    f'<pubDate>{datetime.fromisoformat(p["date"]).strftime("%a, %d %b %Y %H:%M:%S %z")}</pubDate><category>{esc(p["cat"])}</category>'
                     f'<description>{esc(p["desc"])}</description><enclosure url="{SITE}/assets/blog/{p["slug"]}.jpg" type="image/jpeg" length="0"/></item>' for p in POSTS[:30])
     open(os.path.join(d, "feed.xml"), "w").write(f'<?xml version="1.0" encoding="UTF-8"?><rss version="2.0"><channel><title>GTA MASTER · Noticias de GTA 6</title>'
         f'<link>{SITE}/blog/</link><description>{esc(desc)}</description><language>es</language>{items}</channel></rss>')
@@ -755,6 +853,8 @@ GUIA_FUENTES = [
  ("GamesRadar+: GTA 6 dura unas 80 horas", "https://www.gamesradar.com/games/grand-theft-auto/how-long-is-gta-6-about-80-hours-according-to-one-rockstar-devs-playthrough/"),
  ("Insider Gaming: Vice City es el doble que Los Santos", "https://insider-gaming.com/gta-6-vice-city-twice-size-los-santos-map/"),
  ("TweakTown: GTA Online seguirá tras GTA 6", "https://tweaktown.com/news/113044/gta-online-will-continue-after-gta-6s-release-take-two-reiterates/index.html"),
+ ("Xataka: los 117 cambios del parche 1.003", "https://www.xataka.com/videojuegos/nuevo-parche-gta-6-aqui-tienes-117-cambios-actualizacion-rockstar-para-ps5-xbox-series"),
+ ("Vandal: cuánto ocupa el parche 01.003.000", "https://vandal.elespanol.com/noticia/2026334015/rockstar-actualiza-gta-6-que-cambia-exactamente-en-el-nuevo-parche-01003000/"),
 ]
 
 FAQ = GUIA_FAQ + FAQ_EXTRA  # todas las preguntas viven en el apartado «Preguntas» de la portada
@@ -769,18 +869,18 @@ def build_guia():
     def pl(slug, text):
         return f'<a href="{rel}blog/{slug}/">{esc(text)}</a>' if any(p["slug"] == slug for p in POSTS) else esc(text)
     toc = [("fecha", "Fecha y hora"), ("precio", "Precio y ediciones"), ("plataformas", "PS5, Xbox y PC"), ("tamano", "Cuánto ocupa"),
-           ("rendimiento", "Fps y resolución"), ("notas", "Notas"), ("duracion", "Duración"), ("historia", "Historia y personajes"),
+           ("rendimiento", "Fps y resolución"), ("parches", "Parches"), ("notas", "Notas"), ("duracion", "Duración"), ("historia", "Historia y personajes"),
            ("mapa", "Mapa de Leonida"), ("musica", "Música y radios"), ("trucos", "Trucos"), ("online", "GTA Online")]
     ficha = [("Lanzamiento", "19 de noviembre de 2026"), ("Hora en España", "00:00 (peninsular)"), ("Plataformas", "PS5, PS5 Pro, Xbox Series X|S"),
              ("PC", "Sin fecha anunciada"), ("Precio", "79,99 € estándar · 99,99 € Ultimate"), ("Tamaño", "Hasta 212 GB"),
-             ("Fps", "30 en todas las consolas"), ("Duración", "Unas 80 h la historia"), ("Metacritic", "99"), ("Desarrolla", "Rockstar Games")]
+             ("Fps", "30 en todas las consolas"), ("Última versión", "1.003 (30 nov 2026)"), ("Duración", "Unas 80 h la historia"), ("Metacritic", "99"), ("Desarrolla", "Rockstar Games")]
     tabla = "".join(f"<tr><th scope=\"row\">{esc(a)}</th><td>{esc(b)}</td></tr>" for a, b in ficha)
     src = "".join(f'<li><a href="{u}" target="_blank" rel="noopener noreferrer">{esc(n)}</a></li>' for n, u in GUIA_FUENTES)
     chips = "".join(f'<a class="chip" href="#{i}">{esc(t)}</a>' for i, t in toc)
     pjs = ", ".join(f'<a href="{rel}personajes/#{c["slug"]}">{esc(c["n"])}</a>' for c in CAST[2:])
     schema = {"@context": "https://schema.org", "@graph": [ORG,
         {"@type": "Article", "@id": canon + "#article", "headline": title, "description": desc, "inLanguage": "es",
-         "datePublished": "2026-11-18T20:30:00+01:00", "dateModified": "2026-11-18T20:30:00+01:00", "mainEntityOfPage": canon,
+         "datePublished": "2026-11-18T20:30:00+01:00", "dateModified": "2026-12-01T22:40:00+01:00", "mainEntityOfPage": canon,
          "image": [SITE + "/assets/img/og-gta-master.jpg"], "author": {"@type": "Organization", "name": "Redacción GTA MASTER", "url": SITE + "/"},
          "publisher": {"@id": SITE + "/#org"}, "about": {"@id": canon + "#game"}, "citation": [u for _, u in GUIA_FUENTES]},
         {"@type": "VideoGame", "@id": canon + "#game", "name": "Grand Theft Auto VI", "alternateName": ["GTA 6", "GTA VI"],
@@ -811,6 +911,8 @@ def build_guia():
 <p>Rockstar ha confirmado que GTA 6 necesita <strong>hasta 212 GB</strong>, según la consola. En una Xbox Series S de 512 GB cabe, pero ocupa más de la mitad del disco. Si tienes PS5, recuerda instalar la actualización del sistema que Sony ha publicado para el lanzamiento. Lo explicamos en {pl("gta-6-212-gb-precarga-espacio", "cómo hacer sitio para GTA 6")} y en {pl("gta-6-actualizacion-ps5-obligatoria", "la actualización obligatoria de PS5")}.</p>
 <h2 id="rendimiento">Fps y resolución de GTA 6</h2>
 <p>GTA 6 funciona a <strong>30 fps en todas las consolas</strong>, incluida PS5 Pro, sin modo rendimiento en el lanzamiento. Según un informe de Wccftech, la base es 1440p en PS5, PS5 Pro y Xbox Series X y 720p en Series S. Tienes la tabla completa en {pl("gta-6-30-fps-resolucion-consolas", "30 fps en todas las consolas")}.</p>
+<h2 id="parches">Parches y actualizaciones de GTA 6</h2>
+<p>Rockstar ha publicado dos parches desde el lanzamiento. El <strong>1.002.002</strong> (23 de noviembre) trajo siete correcciones, entre ellas el autoguardado y las llamadas que bloqueaban misiones. El <strong>1.003</strong> (30 de noviembre) es el grande: unos 117 cambios según el recuento de Xataka, con misiones desbloqueadas, arreglos del clima y el cierre del glitch para jugar en primera persona. Pesa unos 1,17 GB en PS5 y 2,34 GB en Xbox Series X|S, según Vandal. Lo tienes todo en {pl("gta-6-actualizacion-1-003-notas-parche", "las notas del parche 1.003")} y {pl("gta-6-actualizacion-1-002-002-notas-parche", "las del 1.002.002")}.</p>
 <h2 id="notas">Notas de GTA 6: 99 en Metacritic</h2>
 <p>Las reseñas se publicaron el 18 de noviembre. GTA 6 marcaba un <strong>99 en Metacritic con 146 críticas</strong> y un 99 en OpenCritic, con dieces en IGN, GameSpot y Game Informer. Lo resumimos en {pl("gta-6-resenas-metacritic-99", "las reseñas de GTA 6")}.</p>
 <h2 id="duracion">Cuánto dura GTA 6</h2>
@@ -891,7 +993,8 @@ def build_privacidad():
 <span class="eyebrow px">Transparencia</span><h1>Privacidad y cookies</h1><p class="lead">Última actualización: 18 de noviembre de 2026.</p></section>
 <div class="post__wrap"><div class="post__body">
 <h2>Quién está detrás</h2><p>GTA MASTER es una web de fans, no oficial, del canal de YouTube <a href="{CHANNEL}" target="_blank" rel="noopener">@GtaMaster2027</a>. Para cualquier consulta sobre tus datos puedes escribirnos a través del canal.</p>
-<h2>Qué datos tratamos</h2><p>Esta web no tiene formularios, no pide registro y no usa cookies propias ni herramientas de analítica. Está alojada en GitHub Pages, que registra datos técnicos de cada visita (como la dirección IP) por seguridad, según su propia política de privacidad.</p>
+<h2>Qué datos tratamos</h2><p>Esta web no tiene formularios, no pide registro y no usa cookies propias{"" if ANALYTICS_ON else " ni herramientas de analítica"}. Está alojada en GitHub Pages, que registra datos técnicos de cada visita (como la dirección IP) por seguridad, según su propia política de privacidad.</p>
+{'<h2>Estadísticas de visitas (Cloudflare Web Analytics)</h2><p>Para saber qué artículos se leen más usamos Cloudflare Web Analytics, que <strong>no usa cookies</strong> ni identifica a los visitantes: cuenta visitas de forma agregada (página, país, navegador y tiempos de carga). Más información en la <a href="https://www.cloudflare.com/privacypolicy/" target="_blank" rel="noopener">política de privacidad de Cloudflare</a>.</p>' if ANALYTICS_ON else ""}
 <h2>Vídeos de YouTube</h2><p>Los vídeos de las noticias se muestran con el modo de privacidad mejorada de YouTube (youtube-nocookie.com). YouTube solo guarda información cuando le das al play. Los botones «Ver en YouTube» te llevan a youtube.com, que tiene su propia política de privacidad y cookies.</p>
 <h2>Comentarios (Disqus)</h2><p>Los comentarios del blog funcionan con Disqus. No se carga nada de Disqus hasta que pulsas «Ver y escribir comentarios»: al hacerlo, aceptas conectar con Disqus, que puede usar cookies y tratar tus datos según su <a href="https://help.disqus.com/en/articles/1717103-disqus-privacy-policy" target="_blank" rel="noopener">política de privacidad</a>. Si comentas, lo que publiques (nombre, foto de perfil y mensaje) es público. Puedes borrar tus comentarios y tu cuenta desde Disqus.</p>
 <h2>Normas de la comunidad</h2><ul><li>Sin spoilers sin avisar.</li><li>Respeto: nada de insultos, odio ni acoso.</li><li>Sin enlaces a filtraciones, piratería ni estafas.</li></ul><p>Podemos borrar los comentarios que no las cumplan y bloquear a quien las incumpla de forma repetida.</p>
@@ -900,6 +1003,45 @@ def build_privacidad():
 </div></div></main>
 '''
     d = os.path.join(OUT, "privacidad"); os.makedirs(d, exist_ok=True)
+    open(os.path.join(d, "index.html"), "w").write(h + body + footer(rel))
+
+def build_sobre():
+    rel = "../"; canon = SOBRE
+    title = "Quiénes somos y cómo trabajamos | GTA MASTER"
+    desc = "Quién está detrás de GTA MASTER, cómo elegimos y contrastamos las noticias de GTA 6, cómo usamos la IA y cómo corregimos los errores."
+    schema = {"@context": "https://schema.org", "@graph": [ORG,
+        {"@type": "AboutPage", "@id": canon, "url": canon, "name": title, "description": desc, "inLanguage": "es",
+         "isPartOf": {"@id": SITE + "/#web"}, "about": {"@id": SITE + "/#org"}, "dateModified": "2026-12-01"},
+        {"@type": "BreadcrumbList", "itemListElement": [{"@type": "ListItem", "position": 1, "name": "Inicio", "item": SITE + "/"},
+                                                        {"@type": "ListItem", "position": 2, "name": "Quiénes somos", "item": canon}]}]}
+    h = head(title, desc, canon, SITE + "/assets/img/og-gta-master.jpg", rel, schema)
+    body = f'''<main id="main"><section class="vhero bgpar">{bgimg("boulevard-art-deco", rel=rel, eager=True)}<span class="bgpar__veil bgpar__veil--vhero" aria-hidden="true"></span>
+<nav class="crumbs" aria-label="Migas de pan"><ol><li><a href="{rel}">Inicio</a></li><li aria-current="page">Quiénes somos</li></ol></nav>
+<span class="eyebrow px">Transparencia</span><h1>Quiénes somos y cómo trabajamos</h1><p class="lead">Última actualización: 1 de diciembre de 2026.</p></section>
+<div class="post__wrap"><div class="post__body">
+<h2 id="quienes">Quiénes somos</h2>
+<p><strong>GTA MASTER</strong> es una web y un canal de YouTube (<a href="{CHANNEL}" target="_blank" rel="noopener">@GtaMaster2027</a>) hechos por fans de Grand Theft Auto, en español de España. Somos una web <strong>no oficial</strong>: no tenemos relación con Rockstar Games ni con Take-Two Interactive. Grand Theft Auto, GTA y Vice City son marcas de sus propietarios.</p>
+<p>Publicamos cada día sobre GTA 6: trucos y glitches que descubre la comunidad, guías de dónde está cada cosa en Leonida, curiosidades, personajes y noticias. A día de hoy la web no tiene publicidad ni enlaces de afiliado; si eso cambia, lo indicaremos aquí y en cada artículo afectado.</p>
+<h2 id="fuentes">Cómo elegimos y contrastamos la información</h2>
+<ul>
+<li><strong>Cada dato sale de una fuente que enlazamos</strong>: Rockstar Games, medios especializados o la persona de la comunidad que lo descubrió. Al final de cada artículo está la lista completa de fuentes.</li>
+<li><strong>Distinguimos lo confirmado del rumor</strong>. Si algo no lo ha confirmado Rockstar ni un medio fiable, lo decimos y explicamos quién lo cuenta.</li>
+<li><strong>Damos el mérito a quien descubre un truco</strong>: nombramos y enlazamos al creador o al usuario que lo encontró.</li>
+<li><strong>Nada de filtraciones ni piratería</strong>: no enlazamos material filtrado, versiones piratas, ports ilegales ni trucos para hacer trampas a otros jugadores en línea.</li>
+<li>Las fechas y horas se dan en hora peninsular española. Cuando enlazamos el minuto exacto de un vídeo es porque lo hemos comprobado.</li>
+<li>Avisamos antes de cualquier spoiler de la historia.</li>
+</ul>
+<h2 id="ia">Cómo usamos la inteligencia artificial</h2>
+<p>Usamos herramientas de inteligencia artificial para ayudarnos a <strong>buscar, resumir y redactar</strong> los artículos. La IA no es la fuente de nada: cada dato se contrasta con las fuentes que enlazamos y, si no podemos comprobar algo, no lo publicamos o lo presentamos como rumor.</p>
+<p>Las <strong>portadas</strong> de los artículos son ilustraciones creadas con IA. Muestran a personas inventadas, no a personajes de Rockstar ni a personas reales, y no son capturas del juego. Los vídeos de nuestro canal usan material oficial de Rockstar Games y, cuando lo indicamos, una voz generada con IA a partir de la voz del canal.</p>
+<h2 id="correcciones">Correcciones y actualizaciones</h2>
+<p>GTA 6 cambia con cada parche, y un truco que hoy funciona puede dejar de hacerlo mañana. Cuando un artículo cambia por un parche, por un dato nuevo o por un error, lo corregimos y mostramos la fecha de <strong>«Actualizado»</strong> bajo el titular, explicando en el texto qué ha cambiado.</p>
+<p>Si ves un error, avísanos en los comentarios del artículo o en nuestro <a href="{CHANNEL}" target="_blank" rel="noopener">canal de YouTube</a>. Lo revisamos y, si tienes razón, lo corregimos.</p>
+<h2 id="contacto">Contacto</h2>
+<p>Puedes escribirnos a través del <a href="{CHANNEL}" target="_blank" rel="noopener">canal de YouTube</a> o en los comentarios de cualquier artículo. Tienes más información sobre tus datos en la <a href="{rel}privacidad/">política de privacidad</a>.</p>
+</div></div></main>
+'''
+    d = os.path.join(OUT, "sobre"); os.makedirs(d, exist_ok=True)
     open(os.path.join(d, "index.html"), "w").write(h + body + footer(rel))
 
 def build_index():
@@ -925,10 +1067,18 @@ def build_index():
 
 def build_meta():
     today = datetime.now(MAD).strftime("%Y-%m-%d")
-    urls = [(SITE + "/", today, "daily", "1.0"), (SITE + "/videos/", today, "daily", "0.9"), (SITE + "/blog/", today, "daily", "0.9"), (SITE + "/personajes/", today, "weekly", "0.9"), (SITE + "/gta-6/", today, "daily", "1.0"), (SITE + "/mapa/", today, "weekly", "0.9")] + [(f"{SITE}/videos/{s}/", today, "daily", "0.8") for c, s, _, _ in CATS if cat_videos(c)]
-    urls += [(purl(p), p.get("updated", p["date"])[:10], "weekly", "0.8") for p in POSTS]
+    # lastmod real: la fecha del contenido más reciente de cada página (Google ignora lastmod que cambian sin motivo)
+    def _d(iso): return datetime.fromisoformat(iso).astimezone(MAD).strftime("%Y-%m-%d")
+    ult_post = max((_d(pdate_mod(p)) for p in POSTS), default=today)
+    ult_vid = max((_d(v["up"]) for v in V), default=today)
+    ult = max(ult_post, ult_vid)
+    urls = [(SITE + "/", ult, "daily", "1.0"), (SITE + "/videos/", ult_vid, "daily", "0.9"), (SITE + "/blog/", ult_post, "daily", "0.9"), (SITE + "/personajes/", ult, "weekly", "0.9"), (SITE + "/gta-6/", ult, "daily", "1.0"), (SITE + "/mapa/", ult, "weekly", "0.9"), (SOBRE, "2026-12-01", "monthly", "0.5")]
+    urls += [(f"{SITE}/videos/{s}/", max((_d(v["up"]) for v in cat_videos(c)), default=today), "daily", "0.8") for c, s, _, _ in CATS if cat_videos(c)]
+    urls += [(f"{SITE}/blog/{s}/", max(_d(pdate_mod(p)) for p in POSTS if p["cat"] == c), "daily", "0.8") for c, s, _, _ in blog_cats_activas()]
+    urls += [(purl(p), _d(pdate_mod(p)), "weekly", "0.8") for p in POSTS]
     vids = []
     for v in V:
+        if v["id"] in DUP_CANON: continue  # su canonical es el vídeo largo
         urls.append((vurl(v), v["up"][:10], "weekly", "0.8"))
     xml = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">']
     for u, lm, cf, pr in urls:
@@ -942,15 +1092,26 @@ def build_meta():
         xml.append(f"<url><loc>{u}</loc><lastmod>{lm}</lastmod><changefreq>{cf}</changefreq><priority>{pr}</priority>{extra}</url>")
     xml.append("</urlset>")
     open(os.path.join(OUT, "sitemap.xml"), "w").write("\n".join(xml))
-    open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /build.py\n\n# Buscadores de IA bienvenidos\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Claude-SearchBot\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Google-Extended\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\n")
+    # Sitemap de Google News: solo las noticias de las últimas 48 horas (así lo pide Google)
+    ahora = datetime.now(MAD)
+    recientes = [p for p in POSTS if (ahora - datetime.fromisoformat(p["date"])).total_seconds() <= 48 * 3600]
+    news = ['<?xml version="1.0" encoding="UTF-8"?>', '<urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:news="http://www.google.com/schemas/sitemap-news/0.9">']
+    for p in recientes:
+        news.append(f'<url><loc>{purl(p)}</loc><news:news><news:publication><news:name>{BRAND}</news:name><news:language>es</news:language></news:publication>'
+                    f'<news:publication_date>{p["date"]}</news:publication_date><news:title>{esc(p["title"])}</news:title></news:news></url>')
+    news.append("</urlset>")
+    open(os.path.join(OUT, "sitemap-news.xml"), "w").write("\n".join(news))
+    open(os.path.join(OUT, "robots.txt"), "w").write(f"User-agent: *\nAllow: /\nDisallow: /build.py\n\n# Buscadores de IA bienvenidos\nUser-agent: GPTBot\nAllow: /\nUser-agent: OAI-SearchBot\nAllow: /\nUser-agent: ChatGPT-User\nAllow: /\nUser-agent: ClaudeBot\nAllow: /\nUser-agent: Claude-SearchBot\nAllow: /\nUser-agent: Claude-User\nAllow: /\nUser-agent: PerplexityBot\nAllow: /\nUser-agent: Perplexity-User\nAllow: /\nUser-agent: Google-Extended\nAllow: /\nUser-agent: Applebot\nAllow: /\nUser-agent: Bingbot\nAllow: /\n\nSitemap: {SITE}/sitemap.xml\nSitemap: {SITE}/sitemap-news.xml\n")
     llms = [f"# GTA MASTER", "", "> Web y canal de YouTube en español sobre Grand Theft Auto VI (GTA 6): detalles que no viste, personajes, mapa de Leonida, Vice City y curiosidades, analizados con material oficial de Rockstar Games. Web de fans, no oficial.", "",
             f"- Canal de YouTube: {CHANNEL}", f"- Lanzamiento de GTA 6: 19 de noviembre de 2026, PS5 y Xbox Series X|S", "", "## Vídeos"]
     llms += [f"- [{v['h1']}]({vurl(v)}): {v['desc']}" for v in V]
     llms += ["", "## Guía de GTA 6", f"- [GTA 6: todo lo que sabemos]({SITE}/gta-6/): fecha y hora de lanzamiento, precio y ediciones, PC, tamaño, fps, duración, mapa, personajes, música y trucos."]
     llms += ["", "## Mapa de GTA 6", f"- [Mapa interactivo de GTA 6]({SITE}/mapa/): mapa completo de Leonida de MapGenie (mapgenie.io), insertado con su código oficial."]
     llms += ["", "## Personajes de GTA 6", f"- [Todos los personajes]({SITE}/personajes/): " + ", ".join(c["n"] for c in CAST)]
-    llms += ["", "## Noticias (blog)"] + [f"- [{p['title']}]({purl(p)}): {p['desc']}" for p in POSTS[:20]]
-    llms += ["", "## Páginas", f"- [Inicio]({SITE}/): resumen del canal, personajes, regiones de Leonida y preguntas frecuentes", f"- [Todos los vídeos]({SITE}/videos/)"]
+    llms += ["", "## Secciones del blog"] + [f"- [{h1}]({SITE}/blog/{s}/): {intro}" for c, s, h1, intro in blog_cats_activas()]
+    llms += ["", "## Noticias (blog)"] + [f"- [{p['title']}]({purl(p)}): {p['desc']}" for p in POSTS[:40]]
+    llms += ["", "## Páginas", f"- [Inicio]({SITE}/): resumen del canal, personajes, regiones de Leonida y preguntas frecuentes", f"- [Todos los vídeos]({SITE}/videos/)",
+             f"- [Quiénes somos y cómo trabajamos]({SOBRE}): política editorial, de fuentes y de correcciones"]
     open(os.path.join(OUT, "llms.txt"), "w").write("\n".join(llms) + "\n")
     open(os.path.join(OUT, "site.webmanifest"), "w").write(json.dumps({"name": "GTA MASTER · GTA 6 en español", "short_name": "GTA MASTER", "lang": "es", "start_url": "/", "display": "standalone",
         "background_color": "#0D0A2C", "theme_color": "#0D0A2C", "icons": [{"src": "/assets/img/icon-192.png", "sizes": "192x192", "type": "image/png"}, {"src": "/assets/img/icon-512.png", "sizes": "512x512", "type": "image/png"}]}, ensure_ascii=False, indent=1))
@@ -1011,6 +1172,10 @@ def validar():
         try: datetime.fromisoformat(p["date"])
         except Exception: errores.append(f"{o}: fecha no válida")
         if p.get("fondo", "horizonte-neon-noche") not in BG: errores.append(f"{o}: fondo desconocido")
+        if p.get("slug") in {s for _, s, _, _ in BLOG_CATS}: errores.append(f"{o}: el slug choca con una sección del blog")
+        if p.get("updated"):
+            try: datetime.fromisoformat(p["updated"])
+            except Exception: errores.append(f"{o}: fecha de actualización no válida")
         for s_ in p.get("sources", []):
             if not rx_url.match(s_.get("url", "")): errores.append(f"{o}: URL de fuente no válida")
         for vid in re.findall(r"\{\{youtube:([^|}]+)", p.get("body", "")):
@@ -1023,5 +1188,5 @@ if __name__ == "__main__":
     validar()
     build_home()
     for v in V: build_video(v)
-    build_index(); build_categorias(); build_posts(); build_blog_index(); build_personajes(); build_privacidad(); build_mapa(); build_guia(); build_meta(); build_excluidos()
+    build_index(); build_categorias(); build_posts(); build_blog_index(); build_personajes(); build_privacidad(); build_sobre(); build_mapa(); build_guia(); build_meta(); build_excluidos()
     print("OK:", len(V), "vídeos")
