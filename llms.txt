@@ -64,6 +64,7 @@
 - [Todos los personajes](https://gtamaster.es/personajes/): Jason Duval, Lucia Caminos, Raul Bautista, Brian Heder, Boobie Ike, Cal Hampton, Dre'Quan Priest, Real Dimez, Andrés de León, Petra Navarro
 
 ## Noticias (blog)
+- [GTA 6 actualización 1.003: 117 cambios y adiós al glitch de primera persona](https://gtamaster.es/blog/gta-6-actualizacion-1-003-notas-parche/): GTA 6 actualización 1.003: Rockstar desbloquea misiones, arregla el clima y cierra el glitch de primera persona. Cuánto ocupa y qué pasa con el dinero.
 - [GTA 6 dinero infinito: el glitch de duplicar bolsas que da millones en minutos](https://gtamaster.es/blog/gta-6-dinero-infinito-duplicar-bolsas/): GTA 6 dinero infinito: el glitch de duplicar bolsas de alijo, paso a paso con botones de PS5 y Xbox, cuánto da, dónde llenarlas y a quién venderlas.
 - [Cal Hampton en GTA 6: quién es, su actor Bobby Moynihan y sus misiones](https://gtamaster.es/blog/gta-6-cal-hampton-bobby-moynihan/): Cal Hampton en GTA 6: quién es el amigo conspiranoico de Jason, por qué le pone voz Bobby Moynihan según los créditos y en qué misiones aparece.
 - [GTA 6 rastreador avanzado: el truco del compañero para entregar a Randy sin policía](https://gtamaster.es/blog/gta-6-rastreador-avanzado-truco/): GTA 6 rastreador avanzado: el truco del compañero para entregar los superdeportivos de Randy sin policía, intactos y con bonificación. Paso a paso.
@@ -83,7 +84,6 @@
 - [PS5: descarga esta actualización antes de medianoche o no podrás jugar a GTA 6](https://gtamaster.es/blog/gta-6-actualizacion-ps5-obligatoria/): Sony ha publicado una actualización del sistema de PS5 necesaria para jugar a GTA 6. Cómo instalarla hoy y la lista de comprobaciones para jugar a las 00:00 sin sustos.
 - [GTA 6 arrasa en las reseñas: 99 en Metacritic y dieces en IGN y GameSpot](https://gtamaster.es/blog/gta-6-resenas-metacritic-99/): Las reseñas de GTA 6 ya están publicadas: 99 en Metacritic tras 146 críticas, 99 en OpenCritic y 10/10 en IGN, GameSpot y Game Informer. Esto es lo que dice la prensa.
 - [Justice firma la banda sonora original de GTA 6: de «Flower in a Hurricane» al disco del 11 de diciembre](https://gtamaster.es/blog/gta-6-banda-sonora-justice/): El dúo francés Justice compone la música original de GTA 6. Qué es «Flower in a Hurricane», en qué se diferencia la banda sonora de las radios y cuándo sale el disco.
-- [30 fps en todas las consolas: así funciona GTA 6 en PS5, PS5 Pro y Xbox](https://gtamaster.es/blog/gta-6-30-fps-resolucion-consolas/): Rockstar confirma 30 fps en PS5, PS5 Pro y Xbox Series X|S. Las resoluciones por consola que ha publicado Wccftech, el reescalado de cada una y si llegará un modo a 60 fps.
 
 ## Páginas
 - [Inicio](https://gtamaster.es/): resumen del canal, personajes, regiones de Leonida y preguntas frecuentes
