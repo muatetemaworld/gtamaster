@@ -50,7 +50,8 @@ p{margin:0 0 1em}
 .btn svg{width:20px;height:20px;flex:none}
 .nav__burger{display:none}
 @media (max-width:860px){
-  .nav__brand{margin-right:auto}.nav__brand span{display:none}
+  .nav__brand{margin-right:auto;position:relative;z-index:2}.nav__brand span{display:none}
+  .nav .btn--yt{position:relative;z-index:2}
   .nav .btn--yt{min-height:42px;padding:.55rem 1rem;font-size:.92rem}
   .nav__burger{display:inline-flex;flex-direction:column;justify-content:center;align-items:center;gap:5px;width:46px;height:46px;flex:none;border:0;border-radius:50%;background:rgba(255,255,255,.1);box-shadow:inset 0 0 0 1.5px rgba(255,255,255,.3);cursor:pointer;position:relative;z-index:2}
   .nav__burger i{display:block;width:20px;height:2px;border-radius:2px;background:#fff;transition:transform .35s var(--ease),opacity .25s}
