@@ -23,6 +23,24 @@
     });
   }
 
+
+  /* Menú móvil */
+  (function () {
+    var nav = d.querySelector('.nav'), btn = d.querySelector('.nav__burger'), menu = d.getElementById('menu-principal');
+    if (!nav || !btn || !menu) return;
+    function set(open) {
+      nav.classList.toggle('is-open', open);
+      d.documentElement.classList.toggle('menu-open', open);
+      btn.setAttribute('aria-expanded', open ? 'true' : 'false');
+      btn.setAttribute('aria-label', open ? 'Cerrar menú' : 'Abrir menú');
+      if (open) { var a = menu.querySelector('a'); if (a) setTimeout(function () { a.focus({ preventScroll: true }); }, 60); }
+    }
+    btn.addEventListener('click', function () { set(!nav.classList.contains('is-open')); });
+    menu.addEventListener('click', function (e) { if (e.target.closest('a')) set(false); });
+    d.addEventListener('keydown', function (e) { if (e.key === 'Escape' && nav.classList.contains('is-open')) { set(false); btn.focus(); } });
+    addEventListener('resize', function () { if (innerWidth > 860 && nav.classList.contains('is-open')) set(false); });
+  })();
+
   /* Barra de progreso y nav */
   var bar = d.querySelector('.progress'), nav = d.querySelector('.nav');
   function onScroll() {

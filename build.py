@@ -176,10 +176,11 @@ def head(title, desc, canon, img, rel, schema, extra="", csp=None):
 <div class="grain" aria-hidden="true"></div>
 <header class="nav">
   <a class="nav__brand" href="{rel or './'}" aria-label="GTA MASTER, inicio"><img src="{rel}assets/img/icon-192.png" width="46" height="46" alt=""><span>GTA MASTER</span></a>
-  <nav aria-label="Principal"><ul class="nav__links">
+  <nav aria-label="Principal"><ul class="nav__links" id="menu-principal">
     <li><a href="{rel}gta-6/">Guía GTA 6</a></li><li><a href="{rel}#videos">Vídeos</a></li><li><a href="{rel}personajes/">Personajes</a></li><li><a href="{rel}#leonida">Leonida</a></li><li><a href="{rel}mapa/">Mapa</a></li><li><a href="{rel}blog/">Blog</a></li><li><a href="{rel}#faq">Preguntas</a></li>
   </ul></nav>
   <a class="btn btn--yt" href="{SUB}" target="_blank" rel="noopener">{YT_ICON}<span>Suscríbete</span></a>
+  <button type="button" class="nav__burger" aria-expanded="false" aria-controls="menu-principal" aria-label="Abrir menú"><i></i><i></i><i></i></button>
 </header>
 '''
 
