@@ -1,11 +1,11 @@
 <?xml version="1.0" encoding="UTF-8"?>
 <urlset xmlns="http://www.sitemaps.org/schemas/sitemap/0.9" xmlns:video="http://www.google.com/schemas/sitemap-video/1.1" xmlns:image="http://www.google.com/schemas/sitemap-image/1.1">
-<url><loc>https://gtamaster.es/</loc><lastmod>2026-12-05</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+<url><loc>https://gtamaster.es/</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
 <url><loc>https://gtamaster.es/videos/</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-<url><loc>https://gtamaster.es/blog/</loc><lastmod>2026-12-05</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
-<url><loc>https://gtamaster.es/personajes/</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
-<url><loc>https://gtamaster.es/gta-6/</loc><lastmod>2026-12-05</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
-<url><loc>https://gtamaster.es/mapa/</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+<url><loc>https://gtamaster.es/blog/</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>0.9</priority></url>
+<url><loc>https://gtamaster.es/personajes/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
+<url><loc>https://gtamaster.es/gta-6/</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>1.0</priority></url>
+<url><loc>https://gtamaster.es/mapa/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.9</priority></url>
 <url><loc>https://gtamaster.es/sobre/</loc><lastmod>2026-12-01</lastmod><changefreq>monthly</changefreq><priority>0.5</priority></url>
 <url><loc>https://gtamaster.es/videos/personajes/</loc><lastmod>2026-11-19</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 <url><loc>https://gtamaster.es/videos/leonida/</loc><lastmod>2026-12-01</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
@@ -19,8 +19,9 @@
 <url><loc>https://gtamaster.es/blog/guias/</loc><lastmod>2026-12-04</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 <url><loc>https://gtamaster.es/blog/noticias/</loc><lastmod>2026-12-01</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 <url><loc>https://gtamaster.es/blog/curiosidades/</loc><lastmod>2026-12-02</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
-<url><loc>https://gtamaster.es/blog/personajes/</loc><lastmod>2026-11-29</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+<url><loc>https://gtamaster.es/blog/personajes/</loc><lastmod>2026-12-06</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
 <url><loc>https://gtamaster.es/blog/lanzamiento/</loc><lastmod>2026-11-18</lastmod><changefreq>daily</changefreq><priority>0.8</priority></url>
+<url><loc>https://gtamaster.es/blog/gta-6-boobie-ike-mike-forbs/</loc><lastmod>2026-12-06</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://gtamaster.es/blog/gta-6-seis-estrellas-escapar/</loc><lastmod>2026-12-05</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://gtamaster.es/blog/gta-6-tesoros-submarinos-kenton/</loc><lastmod>2026-12-04</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
 <url><loc>https://gtamaster.es/blog/gta-6-robar-cajeros-grua/</loc><lastmod>2026-12-03</lastmod><changefreq>weekly</changefreq><priority>0.8</priority></url>
